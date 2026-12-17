@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blog Market</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#fff;color:#000;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 10%;border-bottom:1px solid #eee}
+header b{font-size:15px;cursor:pointer}
+header .right{display:flex;gap:18px;align-items:center;font-size:12px;cursor:pointer}
+header input{border:1px solid #ddd;padding:6px 10px;border-radius:20px;outline:none;width:160px}
+main{flex:1;padding:20px 10%}
+footer{background:#000;color:#fff;padding:25px 10%;display:flex;justify-content:space-between;font-size:11px;margin-top:30px}
+footer div{line-height:1.8;color:#ccc}
+.auth-box{max-width:380px;margin:60px auto;text-align:center}
+.auth-box h3{font-size:13px;margin-bottom:18px}
+.auth-box input{width:100%;padding:9px;border:1px solid #000;margin-bottom:10px;outline:none;font-size:13px}
+.auth-box button{width:100%;background:#000;color:#fff;border:none;padding:10px;font-weight:700;cursor:pointer}
+.auth-box p{font-size:11px;color:#777;margin-top:12px;cursor:pointer}
+.auth-box p b{color:#000}
+.post-row{display:flex;gap:18px;margin-bottom:30px;cursor:pointer}
+.post-row img{width:250px;height:140px;object-fit:cover}
+.post-row h3{font-size:16px;margin-bottom:4px}
+.post-row .user{font-size:11px;color:#555}
+.post-row .date{font-size:11px;color:#888;text-align:right}
+.post-row p{font-size:12px;line-height:1.6;color:#333;margin-top:8px}
+.detail-img{width:100%;height:320px;object-fit:cover}
+.detail p{font-size:13px;line-height:1.7;margin:18px 0;color:#333}
+.tag{background:#eee;padding:5px 10px;border-radius:20px;font-size:11px;margin-right:6px}
+.comment{background:#eee;padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;font-size:12px}
+.create input,.create textarea{width:100%;border:none;border-bottom:1px solid #eee;padding:10px 0;outline:none;font-size:13px;margin-bottom:10px}
+.create textarea{min-height:100px}
+.cat-row{display:flex;gap:10px}
+.cat-row input{flex:1}
+.cat-row button{background:#000;color:#fff;border:none;padding:6px 14px;cursor:pointer}
+.create-btn{display:block;margin:30px auto;background:#000;color:#fff;border:none;padding:10px 60px;cursor:pointer;font-weight:700}
+.flex-between{display:flex;justify-content:space-between;align-items:flex-start}
+.btn-small{background:#000;color:#fff;border:none;padding:6px 12px;cursor:pointer;font-size:12px}
+.hidden{display:none}
+.profile-box{max-width:380px;margin:40px auto;text-align:center}
+.profile-box img{width:80px;height:80px;border-radius:50%;background:#eee;object-fit:cover}
+.profile-box input{width:100%;padding:9px;border:1px solid #000;margin-bottom:10px;outline:none}
+.profile-box button{width:100%;background:#000;color:#fff;border:none;padding:10px;font-weight:700;cursor:pointer;margin-bottom:8px}
+@media(max-width:700px){header,main,footer{padding-left:5%;padding-right:5%}.post-row{flex-direction:column}.post-row img{width:100%}}
+</style>
+</head>
+<body>
+<header><b onclick="goHome()">Blog Market</b><div class="right" id="headerRight"></div></header>
+<main>
+<form id="registerForm" autocomplete="on" onsubmit="event.preventDefault();register();">
+<div id="registerPage" class="auth-box"><h3>Create an account</h3><input id="regName" name="username" placeholder="Enter your username" autocomplete="username"><input id="regEmail" name="email" placeholder="Enter your email" autocomplete="email"><input id="regPass" name="password" type="password" placeholder="Enter your password" autocomplete="new-password"><button type="submit">Register</button><p>Already have an account? <b onclick="showPage('loginPage')">Login</b></p><p id="regMsg" style="color:red"></p></div>
+</form>
+<form id="loginForm" autocomplete="on" onsubmit="event.preventDefault();login();" class="hidden">
+<div id="loginPage" class="auth-box"><h3>Log in to your account</h3><input id="logEmail" name="email" placeholder="Enter your email" autocomplete="email"><input id="logPass" name="password" type="password" placeholder="Enter your password" autocomplete="current-password"><button type="submit">Log in</button><p>New here? <b onclick="showPage('registerPage')">Register</b></p><p id="logMsg" style="color:red"></p></div>
+</form>
+<div id="homePage" class="hidden"><div style="display:flex;justify-content:space-between;margin-bottom:20px"><span></span><span id="welcomeText" style="font-size:12px"></span></div><div id="postsList"></div></div>
+<div id="detailPage" class="hidden"><div id="detailContent"></div><h4 style="font-size:13px;margin:20px 0 10px">Comments:</h4><div id="commentsList"></div><div style="display:flex;gap:8px;margin-top:15px"><input id="commentInput" placeholder="Write a comment..." style="flex:1;padding:10px;border:1px solid #000;outline:none"><button class="btn-small" onclick="addComment()">Send</button></div><button class="btn-small" onclick="goHome()" style="margin-top:20px;background:#eee;color:#000">← Back</button></div>
+<div id="createPage" class="hidden"><div class="create"><h3 id="createTitle" style="font-size:15px;margin-bottom:10px">Create a post</h3><input id="pTitle" placeholder="Enter post title"><input type="file" id="pImage" accept="image/*"><div class="cat-row"><input id="pCatInput" placeholder="Enter post category"><button onclick="addCategory()">Add</button></div><div id="catTags" style="margin:8px 0"></div><textarea id="pDesc" placeholder="Enter post description"></textarea><button class="create-btn" id="createBtn" onclick="createPost()">Create</button></div></div>
+
+<!-- PROFILE PAGE -->
+<div id="profilePage" class="hidden"><div class="profile-box"><img src="https://cdn-icons-png.flaticon.com/512/149/149071.png"><h3 id="profileName" style="margin:12px 0 4px">Profile</h3><p id="profileEmail" style="font-size:12px;color:#777;margin-bottom:20px"></p><input id="upName" placeholder="Update Name"><input id="upEmail" placeholder="Update Email"><input id="upPass" type="password" placeholder="Update Password"><button onclick="updateProfile()">Update Profile</button><button onclick="logout()" style="background:#eee;color:#000">Logout</button><button onclick="goHome()" style="background:#eee;color:#000">← Back to Home</button><p id="upMsg" style="color:green;font-size:12px;margin-top:8px"></p></div></div>
+
+</main>
+<footer><div>Featured Blogs<br>Most viewed</div><div>Forum<br>Support</div><div>Privacy Policy<br>About Us</div></footer>
+<script>
+let users=JSON.parse(localStorage.getItem('bm_users')||'[]');
+let posts=JSON.parse(localStorage.getItem('bm_posts')||'[]');
+let currentUser=JSON.parse(localStorage.getItem('bm_session')||'null');
+let currentCategories=[];let currentPostId=null;let searchText='';let editingId=null;
+if(posts.length===0){
+posts=[
+{id:1,title:'Cryptography and its Types',author:'@johnsmith',date:'Sun Aug 06 2023 10:09:28',img:'https://images.unsplash.com/photo-1518546305927-5a555bb7020d?w=800',desc:'Lorem ipsum is simply dummy text of the printing and typesetting industry.',cats:['crypto','tech'],comments:[{user:'@john',text:'I am very hopeful about this!',date:'Sun Aug 06 2023 18:10:45'}]},
+{id:2,title:'Modern Agriculture and its impact on the environment',author:'@john',date:'Sun Aug 06 2023 10:09:30',img:'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=800',desc:'Lorem ipsum is simply dummy text of the printing and typesetting industry.',cats:['agri'],comments:[]},
+{id:3,title:'What is spirituality? A personal exploration',author:'@thomas',date:'Sun Aug 06 2023 10:14:28',img:'https://images.unsplash.com/photo-1545389336-cf090694435e?w=800',desc:'Lorem ipsum is simply dummy text of the printing and typesetting industry.',cats:['life'],comments:[]},
+{id:4,title:'Future Earth',author:'@sara',date:'Sun Aug 06 2023 10:14:58',img:'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800',desc:'Lorem ipsum is simply dummy text of the printing and typesetting industry.',cats:['future'],comments:[]},
+];localStorage.setItem('bm_posts',JSON.stringify(posts));}
+function save(){localStorage.setItem('bm_users',JSON.stringify(users));localStorage.setItem('bm_posts',JSON.stringify(posts));}
+function showPage(id){
+  ['registerPage','loginPage','homePage','detailPage','createPage','profilePage'].forEach(p=>document.getElementById(p).classList.add('hidden'));
+  document.getElementById('registerForm').classList.add('hidden');
+  document.getElementById('loginForm').classList.add('hidden');
+  if(id==='registerPage'){document.getElementById('registerForm').classList.remove('hidden');document.getElementById('registerPage').classList.remove('hidden');}
+  else if(id==='loginPage'){document.getElementById('loginForm').classList.remove('hidden');document.getElementById('loginPage').classList.remove('hidden');}
+  else if(id==='profilePage'){openProfile();}
+  else{document.getElementById(id).classList.remove('hidden');}
+  if(id==='createPage' && !editingId){document.getElementById('createTitle').innerText='Create a post';document.getElementById('createBtn').innerText='Create';}
+}
+function updateHeader(){let h=document.getElementById('headerRight');if(!currentUser){h.innerHTML=`<span onclick="showPage('loginPage')">Login</span><span onclick="showPage('registerPage')">Register</span>`;}else{h.innerHTML=`<span>🔍 <input placeholder="Search" oninput="searchText=this.value;renderHome()" style="width:120px"></span><span onclick="showPage('createPage')">Create a new post</span><span onclick="showPage('profilePage')">☰ ${currentUser.name}</span>`;}}
+function register(){let n=document.getElementById('regName').value.trim(),e=document.getElementById('regEmail').value.trim(),p=document.getElementById('regPass').value.trim();if(!n||!e||!p)return document.getElementById('regMsg').innerText='All fields required!';if(users.find(u=>u.email===e))return document.getElementById('regMsg').innerText='User already exists!';users.push({name:n,email:e,pass:p});save();alert('Registered! Please Login');showPage('loginPage');}
+function login(){let e=document.getElementById('logEmail').value.trim(),p=document.getElementById('logPass').value.trim();let u=users.find(x=>x.email===e&&x.pass===p);if(!u)return document.getElementById('logMsg').innerText='Invalid email / password';currentUser=u;localStorage.setItem('bm_session',JSON.stringify(u));updateHeader();renderHome();showPage('homePage');}
+function logout(){currentUser=null;localStorage.removeItem('bm_session');updateHeader();showPage('loginPage');}
+function goHome(){if(!currentUser){showPage('loginPage');return;}renderHome();showPage('homePage');}
+function renderHome(){document.getElementById('welcomeText').innerText=currentUser?'Welcome @'+currentUser.name:'';let f=posts.filter(p=>p.title.toLowerCase().includes(searchText.toLowerCase()));document.getElementById('postsList').innerHTML=f.map(p=>`<div class="post-row" onclick="openPost(${p.id})"><img src="${p.img}"><div style="flex:1"><div class="flex-between"><h3>${p.title}</h3><span class="date">${p.date}</span></div><div class="user">${p.author}</div><p>${p.desc.slice(0,200)}... <b>...Read more</b></p>${p.author==='@'+currentUser?.name?`<div style="margin-top:10px"><button class="btn-small" onclick="event.stopPropagation();deletePost(${p.id})">Delete</button> <button class="btn-small" onclick="event.stopPropagation();editPost(${p.id})">Edit</button></div>`:''}</div></div>`).join('')||'<p>No posts found</p>';}
+function openPost(id){let p=posts.find(x=>x.id===id);currentPostId=id;document.getElementById('detailContent').innerHTML=`<h2 style="margin-bottom:10px">${p.title}</h2><img class="detail-img" src="${p.img}"><p>${p.desc}</p><div style="font-size:12px">Categories: ${p.cats.map(c=>`<span class="tag">${c}</span>`).join('')}</div><div style="font-size:12px;color:#666;margin-top:10px">By ${p.author} • ${p.date}</div>`;renderComments();showPage('detailPage');}
+function renderComments(){let p=posts.find(x=>x.id===currentPostId);document.getElementById('commentsList').innerHTML=p.comments.map(c=>`<div class="comment"><div><b>${c.user}</b><br><small>${c.text}</small></div><span>${c.date}</span></div>`).join('')||'<p style="font-size:12px">No comments yet</p>';}
+function addComment(){let inp=document.getElementById('commentInput');if(!inp.value.trim())return;let p=posts.find(x=>x.id===currentPostId);p.comments.push({user:'@'+currentUser.name,text:inp.value,date:new Date().toString().slice(0,24)});save();inp.value='';renderComments();}
+function addCategory(){let v=document.getElementById('pCatInput').value.trim();if(!v)return;currentCategories.push(v);document.getElementById('pCatInput').value='';document.getElementById('catTags').innerHTML=currentCategories.map(c=>`<span class="tag">${c}</span>`).join('');}
+function createPost(){
+  let t=document.getElementById('pTitle').value.trim(),d=document.getElementById('pDesc').value.trim();
+  let file=document.getElementById('pImage').files[0];
+  if(!t||!d)return alert('Title & Description required!');
+  if(editingId){
+    let p=posts.find(x=>x.id===editingId);
+    p.title=t; p.desc=d; p.cats=currentCategories.length?currentCategories:p.cats;
+    if(file){p.img=URL.createObjectURL(file);}
+    save(); editingId=null; currentCategories=[];
+    document.getElementById('pTitle').value='';document.getElementById('pDesc').value='';document.getElementById('catTags').innerHTML='';
+    document.getElementById('createBtn').innerText='Create';document.getElementById('createTitle').innerText='Create a post';
+    renderHome();showPage('homePage');alert('Post Updated!');
+    return;
+  }
+  let img='https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=800';
+  if(file){img=URL.createObjectURL(file);}
+  posts.unshift({id:Date.now(),title:t,author:'@'+currentUser.name,date:new Date().toString().slice(0,24),img,desc:d,cats:currentCategories.length?currentCategories:['general'],comments:[]});
+  save();currentCategories=[];document.getElementById('pTitle').value='';document.getElementById('pDesc').value='';document.getElementById('catTags').innerHTML='';renderHome();showPage('homePage');alert('Post Created!');
+}
+function deletePost(id){if(!confirm('Do you want to delete?'))return;posts=posts.filter(p=>p.id!==id);save();renderHome();}
+function editPost(id){
+  let p=posts.find(x=>x.id===id); editingId=id;
+  document.getElementById('pTitle').value=p.title;document.getElementById('pDesc').value=p.desc;
+  currentCategories=[...p.cats];document.getElementById('catTags').innerHTML=currentCategories.map(c=>`<span class="tag">${c}</span>`).join('');
+  document.getElementById('createTitle').innerText='Update Post';
+  document.getElementById('createBtn').innerText='Update';
+  showPage('createPage');
+}
+// PROFILE UPDATE
+function openProfile(){
+  document.getElementById('profilePage').classList.remove('hidden');
+  document.getElementById('profileName').innerText=currentUser.name;
+  document.getElementById('profileEmail').innerText=currentUser.email;
+  document.getElementById('upName').value=currentUser.name;
+  document.getElementById('upEmail').value=currentUser.email;
+  document.getElementById('upPass').value=currentUser.pass;
+}
+function updateProfile(){
+  let n=document.getElementById('upName').value.trim(),e=document.getElementById('upEmail').value.trim(),p=document.getElementById('upPass').value.trim();
+  if(!n||!e||!p)return document.getElementById('upMsg').innerText='All fields required!';
+  let idx=users.findIndex(u=>u.email===currentUser.email);
+  users[idx]={name:n,email:e,pass:p};
+  currentUser={name:n,email:e,pass:p};
+  localStorage.setItem('bm_session',JSON.stringify(currentUser));save();updateHeader();
+  document.getElementById('profileName').innerText=n;document.getElementById('profileEmail').innerText=e;
+  document.getElementById('upMsg').innerText='Profile Updated Successfully!';
+}
+updateHeader();if(currentUser){renderHome();showPage('homePage');}else{showPage('registerPage');}
+</script>
+</body>
+</html>
