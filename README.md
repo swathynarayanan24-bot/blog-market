@@ -42,4 +42,4 @@ RESTful APIs: JavaScript CRUD functions work as APIs
 5. Create, Edit, Delete your post
 
 ## Created By
-Swathy Narayanan
+Sri Swathy Narayanan
